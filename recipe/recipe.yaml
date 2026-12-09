@@ -2,7 +2,7 @@
 schema_version: 1
 
 context:
-  version: "1.13.5"
+  version: "1.14.0"
   sdk_version: "0.4.0"
   # lfx-* extension bundles are versioned independently of langflow itself
   # (src/bundles/<name>/pyproject.toml), so each gets its own context pin.
@@ -17,7 +17,7 @@ recipe:
 
 source:
   url: https://github.com/langflow-ai/langflow/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: e3d3861bba9cbf07ef003ab8efb77cb603e6ae5b4b36e8bb8300e83e197bbec4
+  sha256: bd0725bb5d7450500ef21da46042095eaea39d86eeed02a726b02cd5c9d12b67
   # Langflow bundles a very large number of third-party integrations (IBM watsonx,
   # MongoDB, ClickHouse, etc.) as hard dependencies by default. patch_deps.py strips
   # out everything that isn't needed to import and run langflow. Nobody uses all of

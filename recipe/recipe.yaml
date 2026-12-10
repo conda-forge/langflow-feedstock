@@ -87,7 +87,7 @@ outputs:
         - uvicorn >=0.34.3,<1.0.0
         - if: not win
           then:
-            - gunicorn >=22.0
+            - gunicorn >=27.0.0,<28.0.0
             - a2wsgi >=1.10.0
         - typer >=0.16.0,<1.0.0
         - platformdirs >=4.3.8,<5.0.0
@@ -407,7 +407,7 @@ outputs:
         - aiosqlite >=0.20.0,<1.0.0
         - greenlet >=3.1.1,<4.0.0
         - jsonquerylang >=1.1.1,<2.0.0
-        - sqlalchemy >=2.0.38,<3.0.0
+        - sqlalchemy >=2.0.59,<3.0.0
         - scipy >=1.15.2,<2.0.0
         - jaraco.context >=6.1.0
         - wheel >=0.46.2,<1.0.0
@@ -443,7 +443,7 @@ outputs:
         - aiobotocore >=3.7.0,<4.0.0
       run_constraints:
         - openinference-instrumentation >=0.1.61
-        - gunicorn >=25.3.0,<27.0.0
+        - gunicorn >=27.0.0,<28.0.0
         - langchain-mongodb >=0.11.0
         - pymongo >=4.18.2,<5.0.0
         - langchain-perplexity >=1.0.0,<2.0.0

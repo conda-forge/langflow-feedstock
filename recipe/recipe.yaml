@@ -453,6 +453,9 @@ outputs:
         - clickhouse-connect ==0.7.19
         - duckdb >=1.0.0,<2.0.0
         - jq >=1.7.0,<2.0.0
+        - if: win
+          then:
+            - lxml !=6.2.1
     tests:
       - python:
           imports:

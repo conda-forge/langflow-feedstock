@@ -69,6 +69,11 @@ EDITS = {
             # noarch: python collapses upstream's per-interpreter marker split
             # and would otherwise silently drop cp314.
             "onnxruntime": "onnxruntime>=1.20",
+            # Upstream's floor of 2.0.59 has no conda-forge build: the 2.0.x
+            # line jumps straight from 2.0.54 to 2.1.0, which lfx's own
+            # <2.1.0 cap forbids co-installing. Matches the sqlalchemy run
+            # dep below.
+            "sqlalchemy": "sqlalchemy>=2.0.38,<3.0.0",
             "pydantic": "pydantic>=2.13.0,<3.0.0",
             # conda-forge's mcp feedstock jumped straight from 1.28.1 to 2.0.0,
             # skipping 1.29.x/1.30.x, so upstream's >=1.30.0 can never resolve

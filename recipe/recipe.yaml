@@ -24,7 +24,7 @@ source:
   # these integrations at once, so keeping them as hard deps would force every user
   # to install a large set of heavy libraries/ecosystems they will likely never touch,
   # which only grows the install footprint and blast radius for no benefit.
-  # It also loosens pins (bcrypt, onnxruntime) to match the run: deps below, since
+  # It also loosens pins (bcrypt, onnxruntime, sqlalchemy) to match the run: deps below, since
   # pip_check reads the wheel's dist-info METADATA, which bakes in upstream's pins
   # unless the source pyproject.toml is edited too. It edits dependencies by package
   # name rather than diff context, so it survives upstream reshuffling pyproject.toml,
@@ -407,7 +407,7 @@ outputs:
         - aiosqlite >=0.20.0,<1.0.0
         - greenlet >=3.1.1,<4.0.0
         - jsonquerylang >=1.1.1,<2.0.0
-        - sqlalchemy >=2.0.59,<3.0.0
+        - sqlalchemy >=2.0.38,<3.0.0
         - scipy >=1.15.2,<2.0.0
         - jaraco.context >=6.1.0
         - wheel >=0.46.2,<1.0.0

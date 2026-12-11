@@ -19,21 +19,22 @@ from pathlib import Path
 RECIPE_DIR = Path(__file__).parent
 RECIPE_YAML = RECIPE_DIR / "recipe.yaml"
 
-# context key -> path (relative to the tarball's top-level dir) of the
-# pyproject.toml whose [project].version must match that context value.
-PYPROJECT_PATHS = {
-    "sdk_version": "src/sdk/pyproject.toml",
-    "duckduckgo_version": "src/bundles/duckduckgo/pyproject.toml",
-    "arxiv_version": "src/bundles/arxiv/pyproject.toml",
-    "ibm_version": "src/bundles/ibm/pyproject.toml",
-    "docling_version": "src/bundles/docling/pyproject.toml",
+# component name -> (context key, path relative to the tarball's top-level
+# dir) of the pyproject.toml whose [project].version must match that
+# context value.
+COMPONENTS = {
+    "sdk": ("sdk_version", "src/sdk/pyproject.toml"),
+    "duckduckgo": ("duckduckgo_version", "src/bundles/duckduckgo/pyproject.toml"),
+    "arxiv": ("arxiv_version", "src/bundles/arxiv/pyproject.toml"),
+    "ibm": ("ibm_version", "src/bundles/ibm/pyproject.toml"),
+    "docling": ("docling_version", "src/bundles/docling/pyproject.toml"),
 }
 
 
 def load_context():
     text = RECIPE_YAML.read_text()
     context = {}
-    for key in ("version", *PYPROJECT_PATHS):
+    for key in ("version", *(context_key for context_key, _ in COMPONENTS.values())):
         match = re.search(rf'^\s*{key}:\s*"([^"]+)"\s*$', text, re.MULTILINE)
         if match is None:
             sys.exit(f"check_versions.py: could not find {key!r} in {RECIPE_YAML}")
@@ -49,14 +50,14 @@ def tarball_version(tar, member_suffix):
     sys.exit(f"check_versions.py: {member_suffix!r} not found in tarball")
 
 
-def actual_versions_from_tarball(tarball_path):
+def actual_versions_from_tarball(tarball_path, targets):
     with tarfile.open(tarball_path, "r:gz") as tar:
-        return {key: tarball_version(tar, path) for key, path in PYPROJECT_PATHS.items()}
+        return {key: tarball_version(tar, path) for key, path in targets.values()}
 
 
-def actual_versions_from_src_dir(src_dir):
+def actual_versions_from_src_dir(src_dir, targets):
     versions = {}
-    for key, path in PYPROJECT_PATHS.items():
+    for key, path in targets.values():
         pyproject = src_dir / path
         if not pyproject.exists():
             sys.exit(f"check_versions.py: {pyproject} not found")
@@ -66,6 +67,12 @@ def actual_versions_from_src_dir(src_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "component",
+        nargs="?",
+        choices=sorted(COMPONENTS),
+        help="only check this component's version pin; default: check all of them",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
         "--src-dir",
@@ -80,12 +87,14 @@ def main():
     )
     args = parser.parse_args()
 
+    targets = {args.component: COMPONENTS[args.component]} if args.component else COMPONENTS
+
     context = load_context()
 
     if args.src_dir is not None:
-        actual = actual_versions_from_src_dir(args.src_dir)
+        actual = actual_versions_from_src_dir(args.src_dir, targets)
     elif args.tarball is not None:
-        actual = actual_versions_from_tarball(args.tarball)
+        actual = actual_versions_from_tarball(args.tarball, targets)
     else:
         url = f"https://github.com/langflow-ai/langflow/archive/refs/tags/v{context['version']}.tar.gz"
         print(f"check_versions.py: downloading {url}")
@@ -94,12 +103,12 @@ def main():
         tarball_path = Path(tmp.name)
         try:
             urllib.request.urlretrieve(url, tarball_path)
-            actual = actual_versions_from_tarball(tarball_path)
+            actual = actual_versions_from_tarball(tarball_path, targets)
         finally:
             tarball_path.unlink(missing_ok=True)
 
     mismatches = []
-    for key, path in PYPROJECT_PATHS.items():
+    for key, path in targets.values():
         expected = context[key]
         got = actual[key]
         status = "ok" if got == expected else "MISMATCH"

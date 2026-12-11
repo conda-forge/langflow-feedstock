@@ -2,14 +2,14 @@
 schema_version: 1
 
 context:
-  version: "1.13.5"
-  sdk_version: "0.4.0"
+  version: "1.14.0"
+  sdk_version: "0.5.0"
   # lfx-* extension bundles are versioned independently of langflow itself
   # (src/bundles/<name>/pyproject.toml), so each gets its own context pin.
-  duckduckgo_version: "0.2.2"
-  arxiv_version: "0.2.0"
-  ibm_version: "0.3.2"
-  docling_version: "0.2.3"
+  duckduckgo_version: "0.3.0"
+  arxiv_version: "0.2.1"
+  ibm_version: "0.4.1"
+  docling_version: "0.3.0"
 
 recipe:
   name: langflow-suite
@@ -17,14 +17,14 @@ recipe:
 
 source:
   url: https://github.com/langflow-ai/langflow/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: e3d3861bba9cbf07ef003ab8efb77cb603e6ae5b4b36e8bb8300e83e197bbec4
+  sha256: bd0725bb5d7450500ef21da46042095eaea39d86eeed02a726b02cd5c9d12b67
   # Langflow bundles a very large number of third-party integrations (IBM watsonx,
   # MongoDB, ClickHouse, etc.) as hard dependencies by default. patch_deps.py strips
   # out everything that isn't needed to import and run langflow. Nobody uses all of
   # these integrations at once, so keeping them as hard deps would force every user
   # to install a large set of heavy libraries/ecosystems they will likely never touch,
   # which only grows the install footprint and blast radius for no benefit.
-  # It also loosens pins (bcrypt, onnxruntime) to match the run: deps below, since
+  # It also loosens pins (bcrypt, onnxruntime, sqlalchemy) to match the run: deps below, since
   # pip_check reads the wheel's dist-info METADATA, which bakes in upstream's pins
   # unless the source pyproject.toml is edited too. It edits dependencies by package
   # name rather than diff context, so it survives upstream reshuffling pyproject.toml,
@@ -40,6 +40,7 @@ outputs:
     build:
       noarch: python
       script:
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/check_versions.py" sdk --src-dir .
         - ${{ PYTHON }} -m pip install src/sdk -vv --no-deps --no-build-isolation
     requirements:
       host:
@@ -87,14 +88,14 @@ outputs:
         - uvicorn >=0.34.3,<1.0.0
         - if: not win
           then:
-            - gunicorn >=22.0
+            - gunicorn >=27.0.0,<28.0.0
             - a2wsgi >=1.10.0
         - typer >=0.16.0,<1.0.0
         - platformdirs >=4.3.8,<5.0.0
         - aiofiles >=24.1.0,<25.0.0
         - aiohttp >=3.14.4,<4.0.0
         - typing_extensions >=4.14.0,<5.0.0
-        - packaging >=24.1,<25.0
+        - packaging >=26.3,<27.0
         - python-dotenv >=1.0.0,<2.0.0
         - rich >=13.0.0,<14.0.0
         - httpx >=0.24.0,<1.0.0
@@ -162,6 +163,7 @@ outputs:
     build:
       noarch: python
       script:
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/check_versions.py" duckduckgo --src-dir .
         - ${{ PYTHON }} -m pip install src/bundles/duckduckgo -vv --no-deps --no-build-isolation
     requirements:
       host:
@@ -188,6 +190,7 @@ outputs:
     build:
       noarch: python
       script:
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/check_versions.py" arxiv --src-dir .
         - ${{ PYTHON }} -m pip install src/bundles/arxiv -vv --no-deps --no-build-isolation
     requirements:
       host:
@@ -212,6 +215,7 @@ outputs:
     build:
       noarch: python
       script:
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/check_versions.py" ibm --src-dir .
         - ${{ PYTHON }} "${{ RECIPE_DIR }}/patch_deps.py" lfx-ibm
         - ${{ PYTHON }} -m pip install src/bundles/ibm -vv --no-deps --no-build-isolation
     requirements:
@@ -255,6 +259,7 @@ outputs:
     build:
       noarch: python
       script:
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/check_versions.py" docling --src-dir .
         - ${{ PYTHON }} -m pip install src/bundles/docling -vv --no-deps --no-build-isolation
     requirements:
       host:
@@ -443,7 +448,7 @@ outputs:
         - aiobotocore >=3.7.0,<4.0.0
       run_constraints:
         - openinference-instrumentation >=0.1.61
-        - gunicorn >=25.3.0,<27.0.0
+        - gunicorn >=27.0.0,<28.0.0
         - langchain-mongodb >=0.11.0
         - pymongo >=4.18.2,<5.0.0
         - langchain-perplexity >=1.0.0,<2.0.0
@@ -453,6 +458,9 @@ outputs:
         - clickhouse-connect ==0.7.19
         - duckdb >=1.0.0,<2.0.0
         - jq >=1.7.0,<2.0.0
+        - if: win
+          then:
+            - lxml !=6.2.1
     tests:
       - python:
           imports:
@@ -471,13 +479,13 @@ outputs:
             - langflow/frontend/index.html
             - langflow/frontend/assets/*.js
       - script:
-          - python -c "from passlib.context import CryptContext; ctx = CryptContext(schemes=['bcrypt'], deprecated='auto'); h = ctx.hash('bcrypt-pin-loosen-roundtrip'); assert ctx.verify('bcrypt-pin-loosen-roundtrip', h), 'bcrypt verify failed'; import bcrypt as _b; _ver = getattr(_b, '__version__', '0.0'); _tup = 
+          - python -c "from passlib.context import CryptContext; ctx = CryptContext(schemes=['bcrypt'], deprecated='auto'); h = ctx.hash('bcrypt-pin-loosen-roundtrip'); assert ctx.verify('bcrypt-pin-loosen-roundtrip', h), 'bcrypt verify failed'; import bcrypt as _b; _ver = getattr(_b, '__version__', '0.0'); _tup =
             tuple(int(x) for x in _ver.split('.')[:2]); assert _tup >= (4, 1), f'expected resolved bcrypt >=4.1 to prove the loosened pin actually took effect, got {_ver}'; print('bcrypt version:', _ver); print('bcrypt hash/verify OK')"
         requirements:
           run:
             - python 3.14.*
       - script:
-          - python -c "import sys; import langflow; import markitdown; import onnxruntime as ort; from magika import Magika; ver = ort.__version__; parts = [int(x) for x in ver.split('.')[:3]]; parts += [0] * (3 - len(parts)); assert not (sys.version_info >= (3, 14) and tuple(parts) < (1, 25, 1)), f'py3.14 needs 
+          - python -c "import sys; import langflow; import markitdown; import onnxruntime as ort; from magika import Magika; ver = ort.__version__; parts = [int(x) for x in ver.split('.')[:3]]; parts += [0] * (3 - len(parts)); assert not (sys.version_info >= (3, 14) and tuple(parts) < (1, 25, 1)), f'py3.14 needs
             onnxruntime >=1.25.1, got {ver}'; r = Magika().identify_bytes(b'hello py314 onnxruntime'); assert r.output.label; print('onnxruntime version:', ver); print('langflow + markitdown/magika/onnxruntime OK:', r.output.label)"
         requirements:
           run:

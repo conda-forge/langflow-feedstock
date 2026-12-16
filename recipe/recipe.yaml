@@ -9,7 +9,7 @@ context:
   duckduckgo_version: "0.3.0"
   arxiv_version: "0.2.1"
   ibm_version: "0.4.1"
-  docling_version: "0.3.0"
+  docling_version: "0.3.2"
 
 recipe:
   name: langflow-suite

@@ -5,11 +5,11 @@ conda_build:
   error_overlinking: true
 conda_forge_output_validation: true
 noarch_platforms:
-  - linux_64
-  - win_64
+- linux_64
+- win_64
 bot:
   automerge: false
-  inspection: update-grayskull
+  inspection: update
   check_solvable: true
   run_deps_from_wheel: true
   # Upstream tags many commits (including .dev builds and version bumps) without
@@ -19,9 +19,9 @@ bot:
   # serves for a published, non-draft, non-prerelease Release.
   version_updates:
     sources:
-      - githubreleases
+    - githubreleases
     allowed_tag_globs:
-      - "v[0-9]*.[0-9]*.[0-9]*"
+    - v[0-9]*.[0-9]*.[0-9]*
 conda_install_tool: pixi
 conda_build_tool: rattler-build
 shellcheck:
